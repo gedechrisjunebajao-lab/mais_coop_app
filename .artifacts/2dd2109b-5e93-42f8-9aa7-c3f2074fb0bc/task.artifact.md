@@ -1,0 +1,7 @@
+- `[ ]` Phase 1: Inspect existing project structure and backend setup
+- `[ ]` Phase 2: Design and implement MongoDB schemas and validation rules in backend
+- `[ ]` Phase 3: Implement Central Financial Posting Engine and Double-Entry Ledger
+- `[ ]` Phase 4: Implement Loan Eligibility, Application Workflow, and Shared Capital List APIs
+- `[ ]` Phase 5: Implement Payroll Deduction & Advance Payment workflows
+- `[ ]` Phase 6: Connect Flutter frontend repositories, models, and screens to live API endpoints
+- `[ ]` Phase 7: End-to-end testing and verification across all 6 roles

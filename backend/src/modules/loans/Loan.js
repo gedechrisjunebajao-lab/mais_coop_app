@@ -1,0 +1,56 @@
+const mongoose = require('mongoose');
+const money = { type: mongoose.Schema.Types.Decimal128, required: true, default: mongoose.Types.Decimal128.fromString('0') };
+
+const loanSchema = new mongoose.Schema({
+  loanId: { type: String, required: true, unique: true, index: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  memberId: { type: String, required: true, index: true },
+  loanProductId: { type: mongoose.Schema.Types.ObjectId, ref: 'LoanProduct', default: null },
+  requestedAmount: money,
+  approvedAmount: money,
+  releasedAmount: money,
+  interestRate: mongoose.Schema.Types.Decimal128,
+  interestAmount: money,
+  penaltyAmount: money,
+  remainingBalance: money,
+  loanTerm: { type: Number, default: 12 },
+  loanPurpose: { type: String, default: '' },
+  applicationDetails: { type: mongoose.Schema.Types.Mixed, default: {} },
+  supportingDocuments: { type: mongoose.Schema.Types.Mixed, default: {} },
+  repaymentFrequency: { type: String, default: 'Monthly' },
+  monthlyAmortization: money,
+  loanOfficerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  accountOfficerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  bookkeepingOfficerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  releasedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  applicationDate: { type: Date, default: Date.now },
+  approvalDate: { type: Date, default: null },
+  releaseDate: { type: Date, default: null },
+  nextDueDate: { type: Date, default: null },
+  repaymentRevision: { type: Number, default: 0, min: 0 },
+  status: {
+    type: String,
+    enum: ['Draft', 'Submitted', 'Pending Review', 'Under Evaluation', 'Returned for Correction', 'Endorsed', 'For Verification', 'For Pre-Audit', 'For Final Approval', 'Approved', 'For Release', 'Active', 'Overdue', 'Paid', 'Declined', 'Cancelled'],
+    default: 'Draft',
+  },
+  returnReason: { type: String, default: '' },
+  declineReason: { type: String, default: '' },
+  stageHistory: [{
+    status: { type: String, required: true },
+    actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    role: { type: String, required: true },
+    at: { type: Date, default: Date.now },
+    remarks: { type: String, default: '' },
+  }],
+  collectionFollowUps: [{
+    note: { type: String, required: true, trim: true },
+    outcome: { type: String, default: 'Contacted', trim: true },
+    actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    actorName: { type: String, required: true },
+    role: { type: String, required: true },
+    at: { type: Date, required: true, default: Date.now },
+  }],
+}, { timestamps: true });
+
+module.exports = mongoose.model('Loan', loanSchema);

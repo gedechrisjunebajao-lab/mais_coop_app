@@ -1,0 +1,4 @@
+- `[ ]` Audit backend loan routes and status filters in `cooperative/routes.js` and `staging/routes.js`
+- `[ ]` Audit frontend staging repositories for loans, accounting, bookkeeping, cashier, head admin, and member
+- `[ ]` Update loan status filters and active loan conditions in staff queue screens and member repayment screen (`member_repayment_screen.dart`, `accounting_verification_screen.dart`, `bookkeeping_pre_audit_screen.dart`, `head_admin_workspace_screens.dart`, `cashier_loan_releases_screen.dart`)
+- `[ ]` Verify build and ensure all roles correctly reflect loan applications and repayments
