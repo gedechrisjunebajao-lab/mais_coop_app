@@ -78,7 +78,7 @@ class ModuleDataService {
           .whereType<Map>()
           .map((item) => _capitalRecord(Map<String, dynamic>.from(item)))
           .toList(),
-      asOf: DateTime.now(),
+      retrievedAt: DateTime.now(),
       dataNote: module.dataNote,
     );
   }
@@ -102,7 +102,7 @@ class ModuleDataService {
           .whereType<Map>()
           .map((item) => _transactionRecord(Map<String, dynamic>.from(item)))
           .toList(),
-      asOf: DateTime.now(),
+      retrievedAt: DateTime.now(),
       dataNote: module.dataNote,
     );
   }
@@ -126,7 +126,7 @@ class ModuleDataService {
     return ModuleSnapshot(
       kpis: _loanKpis(dashboard),
       records: loans,
-      asOf: DateTime.now(),
+      retrievedAt: DateTime.now(),
       dataNote: module.dataNote,
     );
   }
@@ -143,7 +143,7 @@ class ModuleDataService {
             : Map<String, dynamic>.from(dashboard as Map),
       ),
       records: const [],
-      asOf: DateTime.now(),
+      retrievedAt: DateTime.now(),
       dataNote: module.dataNote,
     );
   }

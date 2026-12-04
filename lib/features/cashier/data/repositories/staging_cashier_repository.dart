@@ -108,7 +108,7 @@ class StagingCashierRepository implements CashierRepository {
     final token = preferences.getString('auth_access_token');
     if (token == null || token == 'staging-token') {
       return CashierDashboardEntity(
-        cashierName: preferences.getString('auth_user_name') ?? 'Riley Santos',
+        cashierName: preferences.getString('auth_user_name') ?? 'Cashier',
         roleTitle: 'Cashier',
         terminalId: 'T-03',
         liveDrawerTally: 0,
@@ -139,18 +139,18 @@ class StagingCashierRepository implements CashierRepository {
         throw Exception('Could not load database dashboard.');
       }
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final pending = (data['pendingApplications'] as num?)?.toInt() ?? 2;
+      final pending = (data['pendingApplications'] as num?)?.toInt() ?? 0;
       return CashierDashboardEntity(
-        cashierName: preferences.getString('auth_user_name') ?? 'Riley Santos',
+        cashierName: preferences.getString('auth_user_name') ?? 'Cashier',
         roleTitle: 'Cashier',
         terminalId: 'T-03',
-        liveDrawerTally: isStaging ? 25000 : 0, // 0 in production; only staging mode shows sample values
-        vaultBalance: isStaging ? 500000 : 0,   // 0 in production; only staging mode shows sample values
+        liveDrawerTally: 0,
+        vaultBalance: 0,
         activeQueueCount: pending,
         pendingReviewCount: pending,
-        approvedCount: (data['activeLoans'] as num?)?.toInt() ?? 5,
+        approvedCount: (data['activeLoans'] as num?)?.toInt() ?? 0,
         inProgressCount: 0,
-        completedCount: (data['postedTransactionCount'] as num?)?.toInt() ?? 10,
+        completedCount: (data['postedTransactionCount'] as num?)?.toInt() ?? 0,
         workflowChecklist: const [],
         activeTransactions: const [],
       );

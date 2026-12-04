@@ -413,63 +413,48 @@ class _HeadAdminApplicationReviewScreenState
           FilledButton(
             onPressed: () async {
               final reason = _remarksController.text.trim();
-              bool saved = false;
+              if (reason.isEmpty) {
+                Navigator.pop(dialogContext);
+                _snack('Enter documented remarks before saving.');
+                return;
+              }
+              double? amount;
               if (isApproval) {
-                final amount = double.tryParse(_amountController.text);
+                amount = double.tryParse(_amountController.text);
                 if (amount == null || amount <= 0) {
                   Navigator.pop(dialogContext);
                   _snack('Enter a valid approved amount.');
                   return;
                 }
-                if (reason.isEmpty ||
-                    !loanAppStore.isReadyForFinalApproval(app)) {
-                  Navigator.pop(dialogContext);
-                  _snack(
-                    'Complete the required review stages and enter remarks before approval.',
-                  );
-                  return;
-                }
-                try {
-                  await sl<HeadAdminRepository>().updateApplicationStatus(
-                    loanId: app.id,
-                    status: 'Approved',
-                    remarks: reason,
-                    approvedAmount: amount,
-                  );
-                } catch (error) {
-                  if (!mounted) return;
-                  if (dialogContext.mounted) {
-                    Navigator.pop(dialogContext);
-                  }
-                  _snack('Could not save final approval: $error');
-                  return;
-                }
-                if (!mounted) return;
-                saved = loanAppStore.approveApplication(
-                  appId: app.id,
-                  approvedAmount: amount,
+              }
+              final status = isApproval
+                  ? 'Approved'
+                  : (title == 'Return for Correction'
+                        ? 'Returned for Correction'
+                        : 'Declined');
+              try {
+                await sl<HeadAdminRepository>().updateApplicationStatus(
+                  loanId: app.id,
+                  status: status,
                   remarks: reason,
+                  approvedAmount: amount,
                 );
-              } else if (title == 'Return for Correction') {
-                saved = loanAppStore.returnApplication(
-                  appId: app.id,
-                  reason: reason,
-                  responsibleStage: 'Loan Officer',
-                );
-              } else {
-                saved = loanAppStore.declineApplication(
-                  appId: app.id,
-                  reason: reason,
-                );
+              } catch (error) {
+                if (!mounted) return;
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
+                _snack('Could not save decision: $error');
+                return;
               }
               if (!mounted) return;
               if (dialogContext.mounted) {
                 Navigator.pop(dialogContext);
               }
-              _snack(
-                saved ? '$confirmLabel saved successfully.' : 'Decision could not be saved. Complete required stages and enter valid remarks.',
-              );
-              if (saved) setState(() {});
+              _snack('$confirmLabel saved by the cooperative server.');
+              if (mounted) {
+                Navigator.of(context).maybePop();
+              }
             },
             child: Text(confirmLabel),
           ),
@@ -486,12 +471,11 @@ class _HeadAdminApplicationReviewScreenState
 
   @override
   Widget build(BuildContext context) {
-    final ready = loanAppStore.isReadyForFinalApproval(app);
     final canApprove =
-        ready &&
         app.status != 'Approved' &&
         app.status != 'Released' &&
-        app.status != 'Declined';
+        app.status != 'Declined' &&
+        app.status != 'Returned';
 
     return Scaffold(
       appBar: AppBar(title: Text('Application ${app.id}')),
@@ -536,21 +520,21 @@ class _HeadAdminApplicationReviewScreenState
           _ReviewSection(
             title: 'Loan Officer Review',
             complete: _completedLoanReview,
-            employee: 'Jordan Lee',
+            employee: 'Loan Officer',
             findings: app.assessment.eligibilityAssessment,
             remarks: app.assessment.reviewRemarks,
           ),
           _ReviewSection(
             title: 'Account Officer Verification',
             complete: _completedAccounting,
-            employee: 'Casey Rivera',
+            employee: 'Accounting Officer',
             findings: app.assessment.financialAssessment,
             remarks: app.assessment.reviewRemarks,
           ),
           _ReviewSection(
             title: 'Bookkeeping Officer Pre-Audit',
             complete: _completedPreAudit,
-            employee: 'Morgan Patel',
+            employee: 'Bookkeeping Officer',
             findings: app.assessment.financialAssessment,
             remarks: app.assessment.missingRequirements,
           ),
@@ -588,10 +572,8 @@ class _HeadAdminApplicationReviewScreenState
             ),
           const SizedBox(height: 16),
           if (!canApprove)
-            Text(
-              ready
-                  ? 'This application is already in a final or completed status.'
-                  : 'Final approval is unavailable until all required review stages are complete.',
+            const Text(
+              'This application is already in a final or completed status.',
             ),
           if (canApprove) ...[
             FilledButton(

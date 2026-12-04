@@ -18,7 +18,6 @@ import '../widgets/ready_for_approval_banner.dart';
 import 'head_admin_workspace_screens.dart';
 import 'head_admin_profile_screen.dart';
 import '../../../shared/presentation/screens/shared_capital_list_screen.dart';
-import '../../../loan_officer/data/loan_application_store.dart';
 
 class HeadAdminDashboardScreen extends StatefulWidget {
   final HeadAdminDashboardEntity? entity;
@@ -55,98 +54,18 @@ class _HeadAdminDashboardScreenState extends State<HeadAdminDashboardScreen> {
   }
 
   void _showLoanPolicyDialog(BuildContext context) {
-    final policy = loanAppStore.loanPolicy;
-    final shareController = TextEditingController(
-      text: policy.minimumShareCapital.toStringAsFixed(0),
-    );
-    final savingsController = TextEditingController(
-      text: policy.minimumSavings.toStringAsFixed(0),
-    );
-    final tenureController = TextEditingController(
-      text: policy.minimumMembershipMonths.toString(),
-    );
-    final multiplierController = TextEditingController(
-      text: policy.loanMultiplier.toStringAsFixed(1),
-    );
-    final maximumController = TextEditingController(
-      text: policy.maximumLoanableAmount.toStringAsFixed(0),
-    );
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Loan Eligibility Rules'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: shareController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Minimum Share Capital',
-                ),
-              ),
-              TextField(
-                controller: savingsController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Minimum Savings'),
-              ),
-              TextField(
-                controller: tenureController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Minimum Membership Tenure (Months)',
-                ),
-              ),
-              TextField(
-                controller: multiplierController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Loan Multiplier'),
-              ),
-              TextField(
-                controller: maximumController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Maximum Loanable Amount',
-                ),
-              ),
-            ],
-          ),
+        content: const Text(
+          'Loan eligibility rules are configured and enforced by the '
+          'cooperative server. Editing them from this app is not available yet.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final share = double.tryParse(shareController.text);
-              final savings = double.tryParse(savingsController.text);
-              final tenure = int.tryParse(tenureController.text);
-              final multiplier = double.tryParse(multiplierController.text);
-              final maximum = double.tryParse(maximumController.text);
-              if (share == null ||
-                  savings == null ||
-                  tenure == null ||
-                  multiplier == null ||
-                  maximum == null ||
-                  share < 0 ||
-                  savings < 0 ||
-                  tenure < 0 ||
-                  multiplier <= 0 ||
-                  maximum <= 0) {
-                return;
-              }
-              loanAppStore.updateLoanPolicy(
-                minimumShareCapital: share,
-                minimumSavings: savings,
-                minimumMembershipMonths: tenure,
-                loanMultiplier: multiplier,
-                maximumLoanableAmount: maximum,
-              );
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Save Rules'),
+            child: const Text('Close'),
           ),
         ],
       ),

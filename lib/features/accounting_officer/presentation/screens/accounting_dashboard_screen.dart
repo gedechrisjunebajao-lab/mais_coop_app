@@ -80,6 +80,13 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
     setState(() => _currentTabIndex = subPageIndex);
   }
 
+  String get _officerName {
+    final state = _state;
+    return state is DataSuccess<AccountingDashboardEntity>
+        ? state.data.officerName
+        : 'Accounting Officer';
+  }
+
   @override
   Widget build(BuildContext context) {
     int bottomNavIndex = _currentTabIndex <= 4 ? _currentTabIndex : 4;
@@ -89,7 +96,7 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
       body: Column(
         children: [
           AccountingHeader(
-            officerName: 'Casey Rivera',
+            officerName: _officerName,
             roleTitle: 'Accounting Officer',
             onProfileToggle: () {
               if (_currentTabIndex == 5) {
@@ -208,7 +215,7 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             DashboardOverviewCard(
-              title: 'Accounting verification & Ledger (Live Sync)',
+              title: 'Accounting verification & Ledger',
               metrics: [
                 DashboardMetric('Pending verification', '$pendingReviewCount'),
                 DashboardMetric('Verified records', '$approvedCount'),

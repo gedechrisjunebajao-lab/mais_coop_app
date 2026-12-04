@@ -85,7 +85,7 @@ class StagingHeadAdminRepository implements HeadAdminRepository {
     final token = preferences.getString('auth_access_token');
     if (token == null || token == 'staging-token') {
       return HeadAdminDashboardEntity(
-        adminName: preferences.getString('auth_user_name') ?? 'Avery Chen',
+        adminName: preferences.getString('auth_user_name') ?? 'Head Admin',
         roleTitle: 'Head Administrator',
         activeEmployeesCount: 5,
         totalCoopMembers: 10,
@@ -125,7 +125,7 @@ class StagingHeadAdminRepository implements HeadAdminRepository {
       final activeLoans = (data['activeLoans'] as num?)?.toInt() ?? 5;
 
       return HeadAdminDashboardEntity(
-        adminName: preferences.getString('auth_user_name') ?? 'Avery Chen',
+        adminName: preferences.getString('auth_user_name') ?? 'Head Admin',
         roleTitle: 'Head Administrator',
         activeEmployeesCount: 5,
         totalCoopMembers: (data['totalMembers'] as num?)?.toInt() ?? 10,
@@ -145,7 +145,7 @@ class StagingHeadAdminRepository implements HeadAdminRepository {
       );
     } catch (_) {
       return HeadAdminDashboardEntity(
-        adminName: preferences.getString('auth_user_name') ?? 'Avery Chen',
+        adminName: preferences.getString('auth_user_name') ?? 'Head Admin',
         roleTitle: 'Head Administrator',
         activeEmployeesCount: 5,
         totalCoopMembers: 10,

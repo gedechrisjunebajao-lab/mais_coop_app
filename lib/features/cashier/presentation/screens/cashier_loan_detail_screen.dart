@@ -13,23 +13,14 @@ class CashierLoanDetailScreen extends StatefulWidget {
 }
 
 class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
-  bool _verifiedHeadAdmin = true;
-  bool _verifiedMemberIdentity = true;
-  bool _verifiedAmount = true;
-  bool _noDuplicateRelease = true;
-  bool _receiptPrepared = false;
-  bool _receiptConfirmed = false;
+  bool _verifiedHeadAdmin = false;
+  bool _verifiedMemberIdentity = false;
+  bool _verifiedAmount = false;
+  bool _noDuplicateRelease = false;
 
   @override
   void initState() {
     super.initState();
-    final receipt = loanAppStore.getReceiptForApplication(widget.appId);
-    if (receipt != null) {
-      _receiptPrepared = true;
-      if (receipt.status == 'Confirmed' || receipt.status == 'Completed') {
-        _receiptConfirmed = true;
-      }
-    }
     loanAppStore.addListener(_onStoreChanged);
   }
 
@@ -45,15 +36,30 @@ class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final loan = loanAppStore.applications.firstWhere(
-      (a) => a.id == widget.appId,
-      orElse: () => loanAppStore.applications.first,
-    );
+    final matches = loanAppStore.applications.where((a) => a.id == widget.appId);
+    if (matches.isEmpty) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        appBar: AppBar(
+          title: Text('Loan Release: ${widget.appId}'),
+          backgroundColor: const Color(0xFF007A5E),
+          foregroundColor: Colors.white,
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'This loan is not available from the server. Return to the release list and refresh.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+    final loan = matches.first;
 
     final isReleased = loan.status == 'Released';
     final amount = loan.assessedAmount ?? loan.requestedAmount;
-    final receipt = loanAppStore.getReceiptForApplication(widget.appId);
-    final transaction = loanAppStore.getTransactionForApplication(widget.appId);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -176,28 +182,28 @@ class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
                   CheckboxListTile(
                     title: const Text('Loan has final Head Admin approval'),
                     value: _verifiedHeadAdmin,
-                    onChanged: isReleased ? null : (v) => setState(() => _verifiedHeadAdmin = v ?? true),
+                    onChanged: isReleased ? null : (v) => setState(() => _verifiedHeadAdmin = v ?? false),
                     activeColor: const Color(0xFF007A5E),
                     contentPadding: EdgeInsets.zero,
                   ),
                   CheckboxListTile(
                     title: const Text('Member identity & ID verified'),
                     value: _verifiedMemberIdentity,
-                    onChanged: isReleased ? null : (v) => setState(() => _verifiedMemberIdentity = v ?? true),
+                    onChanged: isReleased ? null : (v) => setState(() => _verifiedMemberIdentity = v ?? false),
                     activeColor: const Color(0xFF007A5E),
                     contentPadding: EdgeInsets.zero,
                   ),
                   CheckboxListTile(
                     title: const Text('Approved amount matches loan records'),
                     value: _verifiedAmount,
-                    onChanged: isReleased ? null : (v) => setState(() => _verifiedAmount = v ?? true),
+                    onChanged: isReleased ? null : (v) => setState(() => _verifiedAmount = v ?? false),
                     activeColor: const Color(0xFF007A5E),
                     contentPadding: EdgeInsets.zero,
                   ),
                   CheckboxListTile(
                     title: const Text('No prior completed release transaction exists'),
                     value: _noDuplicateRelease,
-                    onChanged: isReleased ? null : (v) => setState(() => _noDuplicateRelease = v ?? true),
+                    onChanged: isReleased ? null : (v) => setState(() => _noDuplicateRelease = v ?? false),
                     activeColor: const Color(0xFF007A5E),
                     contentPadding: EdgeInsets.zero,
                   ),
@@ -220,83 +226,24 @@ class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!_receiptPrepared)
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          loanAppStore.prepareReceipt(loan.id, 'Riley Santos');
-                          setState(() => _receiptPrepared = true);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Official receipt prepared successfully.')),
-                          );
-                        },
-                        icon: const Icon(Icons.receipt_outlined),
-                        label: const Text('1. Prepare Official Receipt'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF007A5E),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      )
-                    else ...[
-                      Row(
-                        children: [
-                          const Icon(Icons.check_circle, color: Color(0xFF10B981), size: 20),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Receipt Prepared: ${receipt?.receiptId ?? 'REC-PENDING'}',
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => _showReceiptPreviewDialog(context, receipt),
-                            child: const Text('Preview Receipt'),
-                          ),
-                        ],
+                    const Text(
+                      'Official receipt preparation, printing, and download are not available from the server yet. '
+                      'Verify the checklist above, then confirm the release. The cooperative server records the disbursement.',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.5),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: (_verifiedHeadAdmin && _verifiedMemberIdentity && _verifiedAmount && _noDuplicateRelease)
+                          ? () => _showReleaseConfirmationDialog(context, loan, amount)
+                          : null,
+                      icon: const Icon(Icons.payments),
+                      label: const Text('Confirm Actual Cash Release'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF059669),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      const SizedBox(height: 12),
-                      if (!_receiptConfirmed)
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            if (receipt != null) {
-                              loanAppStore.confirmReceipt(receipt.receiptId);
-                            }
-                            setState(() => _receiptConfirmed = true);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Receipt confirmed by cashier.')),
-                            );
-                          },
-                          icon: const Icon(Icons.verified),
-                          label: const Text('2. Confirm Receipt Details'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                        )
-                      else ...[
-                        const Row(
-                          children: [
-                            Icon(Icons.verified, color: Color(0xFF2563EB), size: 20),
-                            SizedBox(width: 8),
-                            Text('Receipt Confirmed', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2563EB))),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton.icon(
-                          onPressed: (_verifiedHeadAdmin && _verifiedMemberIdentity && _verifiedAmount && _noDuplicateRelease)
-                              ? () => _showReleaseConfirmationDialog(context, loan, amount)
-                              : null,
-                          icon: const Icon(Icons.payments),
-                          label: const Text('3. Confirm Actual Cash Release'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF059669),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -310,30 +257,22 @@ class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
+                  children: const [
+                    Row(
                       children: [
                         Icon(Icons.check_circle, color: Color(0xFF10B981)),
                         SizedBox(width: 8),
                         Text(
-                          'Cash Release Completed',
+                          'Loan marked as released',
                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF065F46)),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Text('Transaction ID: ${transaction?.transactionId ?? 'N/A'}'),
-                    Text('Receipt ID: ${transaction?.receiptId ?? 'N/A'}'),
-                    Text('Disbursed Date: ${transaction?.releaseDate ?? ''} ${transaction?.releaseTime ?? ''}'),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: () => _showReceiptPreviewDialog(context, receipt),
-                      icon: const Icon(Icons.print),
-                      label: const Text('View / Print Official Receipt'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF007A5E),
-                        foregroundColor: Colors.white,
-                      ),
+                    SizedBox(height: 8),
+                    Text(
+                      'The cooperative server reports this loan as released. '
+                      'Receipt printing and download are not available yet.',
+                      style: TextStyle(color: Color(0xFF065F46), height: 1.5),
                     ),
                   ],
                 ),
@@ -355,72 +294,12 @@ class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
     );
   }
 
-  void _showReceiptPreviewDialog(BuildContext context, ReceiptModel? receipt) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Official MAIS COOP Receipt'),
-        content: SizedBox(
-          width: 320,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(
-                child: Text(
-                  'MAIS COOP\nOfficial Disbursement Receipt',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-              ),
-              const Divider(height: 24),
-              Text('Receipt No: ${receipt?.receiptId ?? 'REC-001'}'),
-              Text('Transaction ID: ${receipt?.transactionId ?? 'TXN-001'}'),
-              Text('Member Name: ${receipt?.memberName ?? ''}'),
-              Text('Member ID: ${receipt?.memberId ?? ''}'),
-              Text('Loan Reference: ${receipt?.loanReference ?? ''}'),
-              Text('Loan Type: ${receipt?.loanType ?? ''}'),
-              const Divider(height: 16),
-              Text('Released Amount: ₱${receipt?.approvedAmount.toStringAsFixed(2) ?? '0.00'}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              Text('Release Date: ${receipt?.releaseDate ?? ''} ${receipt?.releaseTime ?? ''}'),
-              Text('Cashier: ${receipt?.cashierName ?? 'Riley Santos'}'),
-              const Divider(height: 16),
-              const Center(
-                child: Text('Thank you for banking with MAIS COOP!', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Receipt downloaded successfully.')),
-              );
-            },
-            child: const Text('Download'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sending receipt to printer...')),
-              );
-            },
-            child: const Text('Print'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showReleaseConfirmationDialog(BuildContext context, LoanApplicationModel loan, double amount) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Confirm Cash Release'),
-        content: Text('Are you sure you want to disburse ₱${amount.toStringAsFixed(2)} in cash to ${loan.memberName}? This will record the transaction, update the loan status to Released, and notify the member.'),
+        content: Text('Are you sure you want to disburse ₱${amount.toStringAsFixed(2)} in cash to ${loan.memberName}? The cooperative server records the transaction and notifies the member.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -434,24 +313,16 @@ class _CashierLoanDetailScreenState extends State<CashierLoanDetailScreen> {
                   loanId: loan.id,
                   releasedAmount: amount,
                 );
-                final success = loanAppStore.releaseLoan(
-                  appId: loan.id,
-                  cashierName: 'Riley Santos',
-                  amount: amount,
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Release recorded by the cooperative server.')),
                 );
-                if (success || true) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Cash release completed successfully! Member notified.')),
-                    );
-                  }
-                }
+                Navigator.of(context).pop();
               } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to release loan: $e')),
-                  );
-                }
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not record the release: $e')),
+                );
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF059669), foregroundColor: Colors.white),

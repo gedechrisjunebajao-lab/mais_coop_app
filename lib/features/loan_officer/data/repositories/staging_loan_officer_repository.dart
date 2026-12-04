@@ -78,7 +78,7 @@ class StagingLoanOfficerRepository implements LoanOfficerRepository {
     final token = preferences.getString('auth_access_token');
     if (token == null || token == 'staging-token') {
       return LoanOfficerDashboardEntity(
-        officerName: preferences.getString('auth_user_name') ?? 'Jordan Lee',
+        officerName: preferences.getString('auth_user_name') ?? 'Loan Officer',
         roleTitle: 'Loan Officer',
         pendingReviewCount: 0,
         approvedCount: 0,
@@ -109,7 +109,7 @@ class StagingLoanOfficerRepository implements LoanOfficerRepository {
       );
       if (isStaging && token == 'staging-token') {
         return LoanOfficerDashboardEntity(
-          officerName: preferences.getString('auth_user_name') ?? 'Jordan Lee',
+          officerName: preferences.getString('auth_user_name') ?? 'Loan Officer',
           roleTitle: 'Loan Officer',
           pendingReviewCount: 0,
           approvedCount: 0,
@@ -135,7 +135,7 @@ class StagingLoanOfficerRepository implements LoanOfficerRepository {
       pending = (data['pendingApplications'] as num?)?.toInt() ?? 0;
       active = (data['activeLoans'] as num?)?.toInt() ?? 0;
       return LoanOfficerDashboardEntity(
-        officerName: preferences.getString('auth_user_name') ?? 'Jordan Lee',
+        officerName: preferences.getString('auth_user_name') ?? 'Loan Officer',
         roleTitle: 'Loan Officer',
         pendingReviewCount: pending,
         approvedCount: active,
@@ -159,7 +159,7 @@ class StagingLoanOfficerRepository implements LoanOfficerRepository {
       );
     } catch (_) {
       return LoanOfficerDashboardEntity(
-        officerName: preferences.getString('auth_user_name') ?? 'Jordan Lee',
+        officerName: preferences.getString('auth_user_name') ?? 'Loan Officer',
         roleTitle: 'Loan Officer',
         pendingReviewCount: 0,
         approvedCount: 0,

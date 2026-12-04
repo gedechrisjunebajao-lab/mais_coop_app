@@ -79,7 +79,7 @@ class StagingBookkeepingRepository implements BookkeepingRepository {
     if (token == null || token == 'staging-token') {
       return BookkeepingDashboardEntity(
         bookkeeperName:
-            preferences.getString('auth_user_name') ?? 'Morgan Patel',
+            preferences.getString('auth_user_name') ?? 'Bookkeeping Officer',
         roleTitle: 'Bookkeeping Officer',
         pendingPostingsCount: 0,
         verifiedJournalEntriesCount: 0,
@@ -117,7 +117,7 @@ class StagingBookkeepingRepository implements BookkeepingRepository {
       final pending = (data['pendingApplications'] as num?)?.toInt() ?? 2;
       return BookkeepingDashboardEntity(
         bookkeeperName:
-            preferences.getString('auth_user_name') ?? 'Morgan Patel',
+            preferences.getString('auth_user_name') ?? 'Bookkeeping Officer',
         roleTitle: 'Bookkeeping Officer',
         pendingPostingsCount: pending,
         verifiedJournalEntriesCount:
@@ -138,7 +138,7 @@ class StagingBookkeepingRepository implements BookkeepingRepository {
     } catch (_) {
       return BookkeepingDashboardEntity(
         bookkeeperName:
-            preferences.getString('auth_user_name') ?? 'Morgan Patel',
+            preferences.getString('auth_user_name') ?? 'Bookkeeping Officer',
         roleTitle: 'Bookkeeping Officer',
         pendingPostingsCount: 0,
         verifiedJournalEntriesCount: 0,

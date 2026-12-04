@@ -82,6 +82,13 @@ class _BookkeepingDashboardScreenState
     setState(() => _currentTabIndex = subPageIndex);
   }
 
+  String get _bookkeeperName {
+    final state = _state;
+    return state is DataSuccess<BookkeepingDashboardEntity>
+        ? state.data.bookkeeperName
+        : 'Bookkeeping Officer';
+  }
+
   @override
   Widget build(BuildContext context) {
     int bottomNavIndex = _currentTabIndex <= 4 ? _currentTabIndex : 4;
@@ -91,7 +98,7 @@ class _BookkeepingDashboardScreenState
       body: Column(
         children: [
           BookkeeperHeader(
-            bookkeeperName: 'Morgan Patel',
+            bookkeeperName: _bookkeeperName,
             roleTitle: 'Bookkeeping Officer',
             onProfileToggle: () {
               if (_currentTabIndex == 5) {
@@ -210,7 +217,7 @@ class _BookkeepingDashboardScreenState
           padding: const EdgeInsets.all(16),
           children: [
             DashboardOverviewCard(
-              title: 'Bookkeeping pre-audit (Live Sync)',
+              title: 'Bookkeeping pre-audit',
               metrics: [
                 DashboardMetric('Pending pre-audit', '$pendingReviewCount'),
                 DashboardMetric('Verified records', '$approvedCount'),

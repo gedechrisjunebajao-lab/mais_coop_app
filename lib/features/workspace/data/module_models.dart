@@ -50,7 +50,7 @@ class ModuleSnapshot {
   const ModuleSnapshot({
     required this.kpis,
     required this.records,
-    required this.asOf,
+    this.retrievedAt,
     this.dataNote,
     this.unavailableReason,
   });
@@ -59,14 +59,20 @@ class ModuleSnapshot {
     return ModuleSnapshot(
       kpis: const [],
       records: const [],
-      asOf: DateTime.now(),
+      retrievedAt: null,
       unavailableReason: reason,
     );
   }
 
   final List<ModuleKpi> kpis;
   final List<ModuleRecord> records;
-  final DateTime asOf;
+
+  /// Device time at which a successful response was received.
+  ///
+  /// This is never a server update time. Endpoints that expose a documented
+  /// server timestamp must surface that separately; otherwise the UI may only
+  /// say "Retrieved", never "Updated".
+  final DateTime? retrievedAt;
   final String? dataNote;
   final String? unavailableReason;
 

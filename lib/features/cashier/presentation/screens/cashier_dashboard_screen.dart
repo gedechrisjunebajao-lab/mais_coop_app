@@ -82,6 +82,13 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
     setState(() => _currentTabIndex = subPageIndex);
   }
 
+  String get _cashierName {
+    final state = _state;
+    return state is DataSuccess<CashierDashboardEntity>
+        ? state.data.cashierName
+        : 'Cashier';
+  }
+
   @override
   Widget build(BuildContext context) {
     int bottomNavIndex = _currentTabIndex <= 4 ? _currentTabIndex : 4;
@@ -90,7 +97,7 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
       backgroundColor: Colors.white,
       body: Column(
         children: [
-          CashierHeader(cashierName: 'Riley Santos', roleTitle: 'Cashier'),
+          CashierHeader(cashierName: _cashierName, roleTitle: 'Cashier'),
           Expanded(
             child: IndexedStack(
               index: _currentTabIndex,

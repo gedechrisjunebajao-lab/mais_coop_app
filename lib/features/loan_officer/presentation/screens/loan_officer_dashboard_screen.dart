@@ -8,7 +8,6 @@ import '../../../../core/presentation/widgets/dashboard_state_views.dart';
 import '../../../../core/utils/data_state.dart';
 import '../../../../shared/widgets/policy_sliding_cards.dart';
 import '../../../../features/auth/domain/entities/user_entity.dart' show UserRole;
-import '../../data/loan_application_store.dart';
 import '../../domain/entities/loan_officer_dashboard_entity.dart';
 import '../../domain/repositories/loan_officer_repository.dart';
 import '../widgets/access_queue_banner.dart';
@@ -47,17 +46,13 @@ class _LoanOfficerDashboardScreenState
     if (entity == null) {
       _loadDashboard();
     }
-    loanAppStore.addListener(_onStoreChanged);
   }
 
-  @override
-  void dispose() {
-    loanAppStore.removeListener(_onStoreChanged);
-    super.dispose();
-  }
-
-  void _onStoreChanged() {
-    if (mounted) setState(() {});
+  String get _officerName {
+    final state = _state;
+    return state is DataSuccess<LoanOfficerDashboardEntity>
+        ? state.data.officerName
+        : 'Loan Officer';
   }
 
   Future<void> _loadDashboard({bool preserveContent = false}) async {
@@ -91,7 +86,7 @@ class _LoanOfficerDashboardScreenState
       body: Column(
         children: [
           OfficerHeader(
-            officerName: 'Jordan Lee',
+            officerName: _officerName,
             roleTitle: 'Loan Officer',
             onProfileToggle: () => _navigateToSubPage(5),
             onNotificationToggle: () => _navigateToSubPage(6),
@@ -165,11 +160,6 @@ class _LoanOfficerDashboardScreenState
   }
 
   Widget _buildDashboardContent() {
-    final pendingCount = loanAppStore.applications.where((a) => a.status == 'Pending Review').length;
-    final approvedCount = loanAppStore.applications.where((a) => a.status == 'Recommended' || a.status == 'Eligible').length;
-    final inProgressCount = loanAppStore.applications.where((a) => a.status == 'Under Review' || a.status == 'Incomplete').length;
-    final completedCount = loanAppStore.applications.where((a) => a.status == 'Recommended').length;
-
     return RefreshIndicator(
       onRefresh: () => _loadDashboard(preserveContent: true),
       child: switch (_state) {
@@ -196,17 +186,17 @@ class _LoanOfficerDashboardScreenState
           padding: const EdgeInsets.all(16),
           children: [
             DashboardOverviewCard(
-              title: 'Loan portfolio (Live Sync)',
+              title: 'Loan portfolio',
               metrics: [
-                DashboardMetric('Pending review', '$pendingCount'),
-                DashboardMetric('Eligible / Approved', '$approvedCount'),
-                DashboardMetric('In progress', '$inProgressCount'),
-                DashboardMetric('Completed', '$completedCount'),
+                DashboardMetric('Pending review', '${data.pendingReviewCount}'),
+                DashboardMetric('Eligible / Approved', '${data.approvedCount}'),
+                DashboardMetric('In progress', '${data.inProgressCount}'),
+                DashboardMetric('Completed', '${data.completedCount}'),
                 DashboardMetric('Officer', data.officerName),
               ],
             ),
             const SizedBox(height: 16),
-            const OfficerWelcomeBanner(officerName: 'Jordan Lee'),
+            OfficerWelcomeBanner(officerName: data.officerName),
             const SizedBox(height: 16),
             PolicySlidingCards(
               sectionTitle: 'CLASECCO 2026 Employee & Credit Policy',
@@ -216,10 +206,10 @@ class _LoanOfficerDashboardScreenState
             ),
             const SizedBox(height: 16),
             LoanMetricsGrid(
-              pendingReviewCount: pendingCount,
-              approvedCount: approvedCount,
-              inProgressCount: inProgressCount,
-              completedCount: completedCount,
+              pendingReviewCount: data.pendingReviewCount,
+              approvedCount: data.approvedCount,
+              inProgressCount: data.inProgressCount,
+              completedCount: data.completedCount,
             ),
             const SizedBox(height: 20),
             GestureDetector(
@@ -241,13 +231,10 @@ class _LoanOfficerDashboardScreenState
               ),
             ),
             const SizedBox(height: 20),
-            const ReviewWorkflowChecklistCard(
-              checklistItems: [
-                WorkflowChecklistItemEntity(title: 'Review new loan applications', status: 'In progress'),
-                WorkflowChecklistItemEntity(title: 'Verify supporting documents & eligibility', status: 'Pending'),
-                WorkflowChecklistItemEntity(title: 'Submit weekly loan portfolio report', status: 'Completed'),
-              ],
-            ),
+            if (data.workflowChecklist.isNotEmpty)
+              ReviewWorkflowChecklistCard(
+                checklistItems: data.workflowChecklist,
+              ),
           ],
         ),
       },

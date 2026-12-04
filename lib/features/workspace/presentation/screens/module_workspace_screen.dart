@@ -298,7 +298,10 @@ class _ModuleWorkspaceScreenState extends State<ModuleWorkspaceScreen> {
           const SizedBox(height: 18),
         ],
         if (snapshot.dataNote != null) ...[
-          _DataNoteCard(note: snapshot.dataNote!, asOf: snapshot.asOf),
+          _DataNoteCard(
+            note: snapshot.dataNote!,
+            retrievedAt: snapshot.retrievedAt,
+          ),
           const SizedBox(height: 16),
         ],
         if (widget.module.source != ModuleDataSource.dashboard) ...[
@@ -560,10 +563,10 @@ class _KpiGrid extends StatelessWidget {
 }
 
 class _DataNoteCard extends StatelessWidget {
-  const _DataNoteCard({required this.note, required this.asOf});
+  const _DataNoteCard({required this.note, required this.retrievedAt});
 
   final String note;
-  final DateTime asOf;
+  final DateTime? retrievedAt;
 
   @override
   Widget build(BuildContext context) {
@@ -599,10 +602,12 @@ class _DataNoteCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          ConnectionStatusIndicator(
-            label: 'Live data · updated ${formatDateTime(asOf)}',
-          ),
+          if (retrievedAt != null) ...[
+            const SizedBox(height: 8),
+            ConnectionStatusIndicator(
+              label: 'Retrieved ${formatDateTime(retrievedAt!)}',
+            ),
+          ],
         ],
       ),
     );

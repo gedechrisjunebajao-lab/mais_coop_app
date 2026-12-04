@@ -198,7 +198,7 @@ void main() {
         ModuleKpi(label: 'Outstanding loans', value: 'PHP 500,000.00'),
       ],
       records: records,
-      asOf: DateTime(2026, 1, 1),
+      retrievedAt: DateTime(2026, 1, 1),
       dataNote: 'Source: cooperative loan records.',
     );
 

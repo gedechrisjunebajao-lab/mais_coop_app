@@ -78,7 +78,7 @@ class StagingAccountingRepository implements AccountingRepository {
     final token = preferences.getString('auth_access_token');
     if (token == null || token == 'staging-token') {
       return AccountingDashboardEntity(
-        officerName: preferences.getString('auth_user_name') ?? 'Casey Rivera',
+        officerName: preferences.getString('auth_user_name') ?? 'Accounting Officer',
         roleTitle: 'Accounting Officer',
         pendingReviewCount: 0,
         approvedCount: 0,
@@ -121,7 +121,7 @@ class StagingAccountingRepository implements AccountingRepository {
       final totalLiabilities =
           (data['outstandingLoans'] as num?)?.toDouble() ?? 50000;
       return AccountingDashboardEntity(
-        officerName: preferences.getString('auth_user_name') ?? 'Casey Rivera',
+        officerName: preferences.getString('auth_user_name') ?? 'Accounting Officer',
         roleTitle: 'Accounting Officer',
         pendingReviewCount: pending,
         approvedCount: 0,
@@ -144,7 +144,7 @@ class StagingAccountingRepository implements AccountingRepository {
       );
     } catch (_) {
       return AccountingDashboardEntity(
-        officerName: preferences.getString('auth_user_name') ?? 'Casey Rivera',
+        officerName: preferences.getString('auth_user_name') ?? 'Accounting Officer',
         roleTitle: 'Accounting Officer',
         pendingReviewCount: 0,
         approvedCount: 0,
