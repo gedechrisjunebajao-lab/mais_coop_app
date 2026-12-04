@@ -52,13 +52,19 @@ class _LoanOfficerRecordScreenState extends State<LoanOfficerRecordScreen> {
 
   void _exportRecords() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Records successfully exported to CSV / Excel.')),
+      const SnackBar(
+        content: Text('Record export is not available from the server yet.'),
+      ),
     );
   }
 
   void _printRecords() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Preparing records for printing / PDF generation...')),
+      const SnackBar(
+        content: Text(
+          'Printing and PDF generation are not available from the server yet.',
+        ),
+      ),
     );
   }
 

@@ -11,7 +11,6 @@ import '../../../../core/utils/data_state.dart';
 import '../../../../shared/widgets/policy_sliding_cards.dart';
 import '../../../../features/auth/domain/entities/user_entity.dart'
     show UserRole;
-import '../../../loan_officer/data/loan_application_store.dart';
 import '../../domain/entities/cashier_dashboard_entity.dart';
 import '../../domain/repositories/cashier_repository.dart';
 import '../widgets/cashier_header.dart';
@@ -47,17 +46,6 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
     final entity = widget.entity;
     _state = entity == null ? const DataLoading() : DataSuccess(entity);
     if (entity == null) _loadDashboard();
-    loanAppStore.addListener(_onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    loanAppStore.removeListener(_onStoreChanged);
-    super.dispose();
-  }
-
-  void _onStoreChanged() {
-    if (mounted) setState(() {});
   }
 
   Future<void> _loadDashboard({bool preserveContent = false}) async {
@@ -198,17 +186,10 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
           ),
           const SizedBox(height: 16),
           CashierMetricsGrid(
-            pendingReviewCount: loanAppStore.applications
-                .where(
-                  (a) =>
-                      a.status == 'Approved' || a.status == 'Ready for Release',
-                )
-                .length,
-            approvedCount: loanAppStore.applications
-                .where((a) => a.status == 'Released')
-                .length,
-            inProgressCount: loanAppStore.transactions.length,
-            completedCount: loanAppStore.receipts.length,
+            pendingReviewCount: data.pendingReviewCount,
+            approvedCount: data.approvedCount,
+            inProgressCount: data.inProgressCount,
+            completedCount: data.completedCount,
           ),
           const SizedBox(height: 20),
           GestureDetector(
@@ -254,19 +235,6 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
   );
 
   Widget _buildRealSummaryCard(CashierDashboardEntity data) {
-    final readyCount = loanAppStore.applications
-        .where((a) => a.status == 'Approved' || a.status == 'Ready for Release')
-        .length;
-    final releasedCount = loanAppStore.applications
-        .where((a) => a.status == 'Released')
-        .length;
-    final totalTxCount = loanAppStore.transactions.length;
-    final totalReceipts = loanAppStore.receipts.length;
-    final totalDisbursed = loanAppStore.transactions.fold<double>(
-      0.0,
-      (s, t) => s + t.amount,
-    );
-
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -290,18 +258,18 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _metricColumn(
-                'Ready for Release',
-                '$readyCount',
+                'Pending Loans',
+                '${data.pendingReviewCount}',
                 const Color(0xFFD97706),
               ),
               _metricColumn(
-                'Released Loans',
-                '$releasedCount',
+                'Active Loans',
+                '${data.approvedCount}',
                 const Color(0xFF059669),
               ),
               _metricColumn(
-                'Transactions',
-                '$totalTxCount',
+                'In Progress',
+                '${data.inProgressCount}',
                 const Color(0xFF2563EB),
               ),
             ],
@@ -311,16 +279,16 @@ class _CashierDashboardScreenState extends State<CashierDashboardScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _metricColumn(
-                'Total Disbursed',
-                '₱${totalDisbursed.toStringAsFixed(2)}',
+                'Posted Transactions',
+                '${data.completedCount}',
                 const Color(0xFF047857),
               ),
-              _metricColumn(
-                'Receipts Generated',
-                '$totalReceipts',
-                const Color(0xFF7C3AED),
-              ),
             ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Disbursed totals and receipt counts will appear once the treasury reporting endpoint is available.',
+            style: TextStyle(fontSize: 12, color: Color(0xFF065F46)),
           ),
           const SizedBox(height: 16),
           Card(

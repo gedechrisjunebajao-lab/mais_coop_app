@@ -56,20 +56,20 @@ class ItAdminDashboardScreen extends StatelessWidget {
                   SizedBox(height: 16),
                   _HealthRow(
                     label: 'Database Status',
-                    status: 'Connected (MongoDB Atlas)',
-                    isHealthy: true,
+                    status: 'Not reported by the server',
+                    isHealthy: false,
                   ),
                   SizedBox(height: 12),
                   _HealthRow(
-                    label: 'Transaction ACID Sessions',
-                    status: 'Active (Replica Set)',
-                    isHealthy: true,
+                    label: 'Transaction Sessions',
+                    status: 'Not reported by the server',
+                    isHealthy: false,
                   ),
                   SizedBox(height: 12),
                   _HealthRow(
-                    label: 'API Gateway Status',
-                    status: 'Operational (200 OK)',
-                    isHealthy: true,
+                    label: 'API Status',
+                    status: 'Not reported by the server',
+                    isHealthy: false,
                   ),
                 ],
               ),
@@ -174,9 +174,13 @@ class ItAdminDashboardScreen extends StatelessWidget {
             color: Color(0xFF70796D),
           ),
           onTap: () {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Opening $title module...')));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  '$title is not available from the server yet.',
+                ),
+              ),
+            );
           },
         ),
       ),

@@ -10,7 +10,6 @@ import '../../../../core/utils/data_state.dart';
 import '../../../../shared/widgets/policy_sliding_cards.dart';
 import '../../../../features/auth/domain/entities/user_entity.dart'
     show UserRole;
-import '../../../loan_officer/data/loan_application_store.dart';
 import '../../domain/entities/bookkeeping_dashboard_entity.dart';
 import '../../domain/repositories/bookkeeping_repository.dart';
 import '../widgets/bookkeeper_header.dart';
@@ -47,17 +46,6 @@ class _BookkeepingDashboardScreenState
     final entity = widget.entity;
     _state = entity == null ? const DataLoading() : DataSuccess(entity);
     if (entity == null) _loadDashboard();
-    loanAppStore.addListener(_onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    loanAppStore.removeListener(_onStoreChanged);
-    super.dispose();
-  }
-
-  void _onStoreChanged() {
-    if (mounted) setState(() {});
   }
 
   Future<void> _loadDashboard({bool preserveContent = false}) async {
@@ -184,11 +172,6 @@ class _BookkeepingDashboardScreenState
   }
 
   Widget _buildDashboardContent() {
-    final pendingReviewCount = loanAppStore.applications.where((a) => a.status == 'Recommended' || a.status == 'Pending Pre-Audit').length;
-    final approvedCount = loanAppStore.applications.where((a) => a.status == 'Verified' || a.status == 'Completed').length;
-    final inProgressCount = loanAppStore.applications.where((a) => a.status == 'Under Review').length;
-    final completedCount = loanAppStore.applications.where((a) => a.status == 'Forwarded to Admin').length;
-
     return RefreshIndicator(
       onRefresh: () => _loadDashboard(preserveContent: true),
       child: switch (_state) {
@@ -219,10 +202,16 @@ class _BookkeepingDashboardScreenState
             DashboardOverviewCard(
               title: 'Bookkeeping pre-audit',
               metrics: [
-                DashboardMetric('Pending pre-audit', '$pendingReviewCount'),
-                DashboardMetric('Verified records', '$approvedCount'),
-                DashboardMetric('Under review', '$inProgressCount'),
-                DashboardMetric('Forwarded to admin', '$completedCount'),
+                DashboardMetric(
+                  'Pending pre-audit',
+                  '${data.pendingReviewCount}',
+                ),
+                DashboardMetric('Verified records', '${data.approvedCount}'),
+                DashboardMetric('Under review', '${data.inProgressCount}'),
+                DashboardMetric(
+                  'Forwarded to admin',
+                  '${data.completedCount}',
+                ),
                 DashboardMetric('Bookkeeper', data.bookkeeperName),
               ],
             ),
@@ -237,10 +226,10 @@ class _BookkeepingDashboardScreenState
             ),
             const SizedBox(height: 16),
             BookkeeperMetricsGrid(
-              pendingReviewCount: pendingReviewCount > 0 ? pendingReviewCount : data.pendingReviewCount,
-              approvedCount: approvedCount > 0 ? approvedCount : data.approvedCount,
-              inProgressCount: inProgressCount > 0 ? inProgressCount : data.inProgressCount,
-              completedCount: completedCount > 0 ? completedCount : data.completedCount,
+              pendingReviewCount: data.pendingReviewCount,
+              approvedCount: data.approvedCount,
+              inProgressCount: data.inProgressCount,
+              completedCount: data.completedCount,
             ),
             const SizedBox(height: 20),
             GestureDetector(

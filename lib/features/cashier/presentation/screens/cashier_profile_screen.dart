@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+/// Staff profile details are server-authoritative.
+///
+/// The cooperative API does not expose an employee profile endpoint for the
+/// mobile client yet, so this screen must not display fabricated identity or
+/// contact details.
 class CashierProfileScreen extends StatelessWidget {
   final VoidCallback? onBack;
 
@@ -16,56 +21,42 @@ class CashierProfileScreen extends StatelessWidget {
             ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: onBack)
             : null,
       ),
-      body: SingleChildScrollView(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const Center(
-              child: CircleAvatar(
-                radius: 40,
-                backgroundColor: Color(0xFF007A5E),
-                child: Text('RS', style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold)),
+        children: const [
+          Center(
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 40,
+                  backgroundColor: Color(0xFF007A5E),
+                  child: Icon(Icons.person, size: 40, color: Colors.white),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'Cashier',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.cloud_off),
+              title: Text('Profile details are not available from the server yet.'),
+              subtitle: Text(
+                'Employee ID, department, email, and contact details must come '
+                'from the cooperative server. They are not stored on the device.',
               ),
             ),
-            const SizedBox(height: 12),
-            const Text('Riley Santos', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B))),
-            const SizedBox(height: 4),
-            const Text('Cashier Officer • Terminal T-03', style: TextStyle(color: Color(0xFF6B7280), fontSize: 14)),
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                children: [
-                  _buildProfileRow('Employee ID', 'EMP-2026-089'),
-                  const Divider(height: 16),
-                  _buildProfileRow('Department', 'Treasury & Cash Operations'),
-                  const Divider(height: 16),
-                  _buildProfileRow('Email', 'riley.santos@maiscoop.org'),
-                  const Divider(height: 16),
-                  _buildProfileRow('Contact Number', '+63 917 555 0192'),
-                  const Divider(height: 16),
-                  _buildProfileRow('Account Status', 'Active'),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildProfileRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: const TextStyle(color: Color(0xFF64748B))),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
-      ],
     );
   }
 }

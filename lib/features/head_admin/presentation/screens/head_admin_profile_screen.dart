@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+/// Staff profile details are server-authoritative.
+///
+/// The cooperative API does not expose an employee profile endpoint for the
+/// mobile client yet, so this screen must not display fabricated identity or
+/// contact details.
 class HeadAdminProfileScreen extends StatelessWidget {
   const HeadAdminProfileScreen({super.key});
 
@@ -13,16 +18,16 @@ class HeadAdminProfileScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: CircleAvatar(child: Icon(Icons.person)),
-              title: Text('Avery Chen'),
-              subtitle: Text('EMP-ADMIN-001\nHead Administrator'),
-              isThreeLine: true,
+              title: Text('Head Administrator'),
+              subtitle: Text('Profile details are not available from the server yet.'),
+              isThreeLine: false,
             ),
           ),
           Card(
             child: ListTile(
               leading: Icon(Icons.verified_user_outlined),
               title: Text('Account Status'),
-              subtitle: Text('Active'),
+              subtitle: Text('Managed by the cooperative server.'),
             ),
           ),
         ],

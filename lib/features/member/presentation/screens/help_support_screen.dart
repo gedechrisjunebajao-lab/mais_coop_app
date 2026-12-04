@@ -12,7 +12,6 @@ class HelpSupportScreen extends StatefulWidget {
 class _HelpSupportScreenState extends State<HelpSupportScreen> {
   String _searchQuery = '';
   final _ticketController = TextEditingController();
-  bool _submittingTicket = false;
 
   @override
   void dispose() {
@@ -76,15 +75,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: _submittingTicket
-                  ? null
-                  : () => Navigator.pop(dialogContext),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: _submittingTicket
-                  ? null
-                  : () async {
+              onPressed: () {
                       if (_ticketController.text.trim().isEmpty) {
                         ScaffoldMessenger.of(dialogContext).showSnackBar(
                           const SnackBar(
@@ -93,28 +88,17 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         );
                         return;
                       }
-                      setDialogState(() => _submittingTicket = true);
-                      await Future<void>.delayed(
-                        const Duration(milliseconds: 350),
-                      );
-                      if (!dialogContext.mounted) return;
-                      setDialogState(() => _submittingTicket = false);
                       Navigator.pop(dialogContext);
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Support ticket submitted.'),
+                          content: Text(
+                            'Support ticket submission is not available from the server yet.',
+                          ),
                         ),
                       );
-                      _ticketController.clear();
                     },
-              child: _submittingTicket
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Submit'),
+              child: const Text('Submit'),
             ),
           ],
         ),
@@ -198,7 +182,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Cooperative support: (02) 8123-4567'),
+                      content: Text(
+                        'Support contact details are not configured in this build.',
+                      ),
                     ),
                   );
                 },
@@ -209,7 +195,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               child: _buildContactCard(Icons.email_outlined, 'Email Us', () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Email sent to support@maiscoop.org'),
+                    content: Text(
+                      'Email support is not available from the app yet.',
+                    ),
                   ),
                 );
               }),

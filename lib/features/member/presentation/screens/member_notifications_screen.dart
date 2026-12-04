@@ -54,7 +54,7 @@ class _MemberNotificationsScreenState extends State<MemberNotificationsScreen> {
             Text(item.message, style: const TextStyle(fontFamily: 'Open Sans', fontSize: 14, color: Color(0xFF172014), height: 1.4)),
             if (item.applicationId != null) ...[
               const SizedBox(height: 16),
-              const Text('Official Receipt / Passbook Record updated successfully.', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF007A5E))),
+              const Text('This notification relates to your loan application.', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF007A5E))),
             ],
           ],
         ),

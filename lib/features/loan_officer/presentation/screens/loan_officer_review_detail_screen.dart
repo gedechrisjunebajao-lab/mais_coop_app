@@ -215,47 +215,31 @@ class _LoanOfficerReviewDetailScreenState
         status: 'Under Evaluation',
         remarks: 'Application placed under active review.',
       );
-      app.status = 'Under Review';
-      loanAppStore.addReviewHistory(
-        app.id,
-        'Jordan Lee (Loan Officer)',
-        'Start Review',
-        'Application placed under active review.',
-      );
-      loanAppStore.updateApplication(app);
-      _showSnackbar('Application status updated in the database.');
+      await _loadApplication();
+      _showSnackbar('Application status updated by the cooperative server.');
     } catch (error) {
       _showSnackbar(error.toString());
     }
   }
 
   void _saveAssessment(LoanApplicationModel app) {
-    app.assessment.eligibilityAssessment = _eligibilityController.text;
-    app.assessment.financialAssessment = _financialController.text;
-    app.assessment.reviewRemarks = _remarksController.text;
-    app.assessment.missingRequirements = _missingController.text;
-    app.assessedAmount =
-        double.tryParse(_assessedAmountController.text) ?? app.requestedAmount;
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Jordan Lee (Loan Officer)',
-      'Save Assessment',
-      'Assessment details updated and saved.',
+    _showSnackbar(
+      'Saving assessment notes is not available from the server yet.',
     );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Assessment saved successfully.');
   }
 
-  void _requestAdditionalDocuments(LoanApplicationModel app) {
-    app.status = 'Incomplete';
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Jordan Lee (Loan Officer)',
-      'Requested Additional Documents',
-      _missingController.text,
-    );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Requested additional documents. Member notified.');
+  Future<void> _requestAdditionalDocuments(LoanApplicationModel app) async {
+    try {
+      await sl<LoanOfficerRepository>().updateApplicationStatus(
+        loanId: app.id,
+        status: 'Returned for Correction',
+        remarks: _missingController.text,
+      );
+      await _loadApplication();
+      _showSnackbar('Correction request recorded by the cooperative server.');
+    } catch (error) {
+      _showSnackbar(error.toString());
+    }
   }
 
   Future<void> _returnApplication(LoanApplicationModel app) async {
@@ -265,30 +249,18 @@ class _LoanOfficerReviewDetailScreenState
         status: 'Returned for Correction',
         remarks: _remarksController.text,
       );
-      app.status = 'Returned';
-      loanAppStore.addReviewHistory(
-        app.id,
-        'Jordan Lee (Loan Officer)',
-        'Return Application',
-        _remarksController.text,
-      );
-      loanAppStore.updateApplication(app);
-      _showSnackbar('Application return recorded in the database.');
+      await _loadApplication();
+      _showSnackbar('Application return recorded by the cooperative server.');
     } catch (error) {
       _showSnackbar(error.toString());
     }
   }
 
   void _markEligible(LoanApplicationModel app) {
-    app.status = 'Eligible';
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Jordan Lee (Loan Officer)',
-      'Mark as Eligible',
-      'All mandatory criteria verified.',
+    _showSnackbar(
+      'Eligibility is recorded by the backend review workflow. This action is '
+      'not available yet.',
     );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Application marked as Eligible.');
   }
 
   Future<void> _recommendNextStage(LoanApplicationModel app) async {
@@ -298,16 +270,8 @@ class _LoanOfficerReviewDetailScreenState
         status: 'Endorsed',
         remarks: 'Forwarded to the next processing stage.',
       );
-      app.status = 'Recommended';
-      app.currentPipelineStep = 1;
-      loanAppStore.addReviewHistory(
-        app.id,
-        'Jordan Lee (Loan Officer)',
-        'Recommend for Next Stage',
-        'Forwarded to Bookkeeping Officer.',
-      );
-      loanAppStore.updateApplication(app);
-      _showSnackbar('Application forwarded and recorded in the database.');
+      await _loadApplication();
+      _showSnackbar('Application forwarded by the cooperative server.');
     } catch (error) {
       _showSnackbar(error.toString());
     }
@@ -555,7 +519,6 @@ class _LoanOfficerReviewDetailScreenState
                   onChanged: (val) {
                     if (val != null) {
                       setState(() => req.status = val);
-                      loanAppStore.updateApplication(app);
                     }
                   },
                 ),
@@ -633,7 +596,6 @@ class _LoanOfficerReviewDetailScreenState
                             onChanged: (val) {
                               if (val != null) {
                                 setState(() => doc.status = val);
-                                loanAppStore.updateApplication(app);
                               }
                             },
                           ),

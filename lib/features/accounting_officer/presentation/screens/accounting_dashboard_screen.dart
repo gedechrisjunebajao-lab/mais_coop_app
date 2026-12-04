@@ -9,7 +9,6 @@ import '../../../../core/utils/data_state.dart';
 import '../../../../shared/widgets/policy_sliding_cards.dart';
 import '../../../../features/auth/domain/entities/user_entity.dart'
     show UserRole;
-import '../../../loan_officer/data/loan_application_store.dart';
 import '../../domain/entities/accounting_dashboard_entity.dart';
 import '../../domain/repositories/accounting_repository.dart';
 import '../widgets/accounting_header.dart';
@@ -45,17 +44,6 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
     final entity = widget.entity;
     _state = entity == null ? const DataLoading() : DataSuccess(entity);
     if (entity == null) _loadDashboard();
-    loanAppStore.addListener(_onStoreChanged);
-  }
-
-  @override
-  void dispose() {
-    loanAppStore.removeListener(_onStoreChanged);
-    super.dispose();
-  }
-
-  void _onStoreChanged() {
-    if (mounted) setState(() {});
   }
 
   Future<void> _loadDashboard({bool preserveContent = false}) async {
@@ -182,11 +170,6 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
   }
 
   Widget _buildDashboardContent() {
-    final pendingReviewCount = loanAppStore.applications.where((a) => a.status == 'Recommended' || a.status == 'Under Review' || a.status == 'Pending Review').length;
-    final approvedCount = loanAppStore.applications.where((a) => a.status == 'Verified' || a.status == 'Completed').length;
-    final inProgressCount = loanAppStore.applications.where((a) => a.status == 'Discrepancy Found').length;
-    final completedCount = loanAppStore.applications.where((a) => a.status == 'Rejected' || a.status == 'Returned').length;
-
     return RefreshIndicator(
       onRefresh: () => _loadDashboard(preserveContent: true),
       child: switch (_state) {
@@ -217,10 +200,16 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
             DashboardOverviewCard(
               title: 'Accounting verification & Ledger',
               metrics: [
-                DashboardMetric('Pending verification', '$pendingReviewCount'),
-                DashboardMetric('Verified records', '$approvedCount'),
-                DashboardMetric('Discrepancies', '$inProgressCount'),
-                DashboardMetric('Returned / Rejected', '$completedCount'),
+                DashboardMetric(
+                  'Pending verification',
+                  '${data.pendingReviewCount}',
+                ),
+                DashboardMetric('Verified records', '${data.approvedCount}'),
+                DashboardMetric('Discrepancies', '${data.inProgressCount}'),
+                DashboardMetric(
+                  'Returned / Rejected',
+                  '${data.completedCount}',
+                ),
                 DashboardMetric('Accounting Officer', data.officerName),
               ],
             ),
@@ -235,10 +224,10 @@ class _AccountingDashboardScreenState extends State<AccountingDashboardScreen> {
             ),
             const SizedBox(height: 16),
             AccountingMetricsGrid(
-              pendingReviewCount: pendingReviewCount > 0 ? pendingReviewCount : data.pendingReviewCount,
-              approvedCount: approvedCount > 0 ? approvedCount : data.approvedCount,
-              inProgressCount: inProgressCount > 0 ? inProgressCount : data.inProgressCount,
-              completedCount: completedCount > 0 ? completedCount : data.completedCount,
+              pendingReviewCount: data.pendingReviewCount,
+              approvedCount: data.approvedCount,
+              inProgressCount: data.inProgressCount,
+              completedCount: data.completedCount,
             ),
             const SizedBox(height: 20),
             GestureDetector(

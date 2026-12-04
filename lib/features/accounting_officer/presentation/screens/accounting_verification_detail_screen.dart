@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/dependency_injection.dart';
+import '../../domain/repositories/accounting_repository.dart';
 import '../../../loan_officer/data/loan_application_store.dart';
 
 class AccountingVerificationDetailScreen extends StatefulWidget {
@@ -17,6 +19,8 @@ class _AccountingVerificationDetailScreenState
   late TextEditingController _remarksController;
   late TextEditingController _verifiedAmountController;
   late TextEditingController _transactionRefController;
+  bool _payrollConfirmed = false;
+  bool _referenceConfirmed = false;
 
   @override
   void initState() {
@@ -31,9 +35,7 @@ class _AccountingVerificationDetailScreenState
     _verifiedAmountController = TextEditingController(
       text: (app.assessedAmount ?? app.requestedAmount).toStringAsFixed(0),
     );
-    _transactionRefController = TextEditingController(
-      text: 'TXN-REF-${app.id}-2026',
-    );
+    _transactionRefController = TextEditingController();
   }
 
   @override
@@ -49,58 +51,46 @@ class _AccountingVerificationDetailScreenState
   }
 
   void _saveProgress(LoanApplicationModel app) {
-    app.assessment.financialAssessment = _remarksController.text;
-    app.assessedAmount =
-        double.tryParse(_verifiedAmountController.text) ?? app.requestedAmount;
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Casey Rivera (Accounting Officer)',
-      'Save Verification Progress',
-      'Accounting remarks and amounts updated.',
+    _showSnackbar(
+      'Saving verification notes is not available from the server yet.',
     );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Verification progress saved.');
   }
 
-  void _verifyPayment(LoanApplicationModel app) {
-    app.status = 'Verified';
-    app.currentPipelineStep =
-        3; // Forwarded to Head Admin or Bookkeeping final check
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Casey Rivera (Accounting Officer)',
-      'Verify Payment & Account',
-      'Payment reference, payroll deduction, and balances verified successfully.',
-    );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Payment and accounting record successfully verified.');
-    Navigator.pop(context);
+  Future<void> _verifyPayment(LoanApplicationModel app) async {
+    try {
+      await sl<AccountingRepository>().updateApplicationStatus(
+        loanId: app.id,
+        status: 'For Pre-Audit',
+        remarks: _remarksController.text,
+      );
+      if (!mounted) return;
+      _showSnackbar('Verification recorded by the cooperative server.');
+      Navigator.pop(context);
+    } catch (error) {
+      _showSnackbar(error.toString());
+    }
   }
 
-  void _returnRecord(LoanApplicationModel app) {
-    app.status = 'Returned';
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Casey Rivera (Accounting Officer)',
-      'Return for Correction',
-      _remarksController.text,
-    );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Record returned for correction.');
-    Navigator.pop(context);
+  Future<void> _returnRecord(LoanApplicationModel app) async {
+    try {
+      await sl<AccountingRepository>().updateApplicationStatus(
+        loanId: app.id,
+        status: 'Returned for Correction',
+        remarks: _remarksController.text,
+      );
+      if (!mounted) return;
+      _showSnackbar('Return recorded by the cooperative server.');
+      Navigator.pop(context);
+    } catch (error) {
+      _showSnackbar(error.toString());
+    }
   }
 
   void _rejectRecord(LoanApplicationModel app) {
-    app.status = 'Rejected';
-    loanAppStore.addReviewHistory(
-      app.id,
-      'Casey Rivera (Accounting Officer)',
-      'Reject Transaction',
-      _remarksController.text,
+    _showSnackbar(
+      'Rejecting a transaction requires an approved backend workflow and is '
+      'not available in this build.',
     );
-    loanAppStore.updateApplication(app);
-    _showSnackbar('Transaction rejected by Accounting Officer.');
-    Navigator.pop(context);
   }
 
   void _showHistoryModal(LoanApplicationModel app) {
@@ -367,8 +357,10 @@ class _AccountingVerificationDetailScreenState
               subtitle: const Text(
                 'Verified deduction period matches member amortization record.',
               ),
-              value: true,
-              onChanged: (_) {},
+              value: _payrollConfirmed,
+              onChanged: (val) {
+                setState(() => _payrollConfirmed = val ?? false);
+              },
               activeColor: const Color(0xFF007A5E),
             ),
             CheckboxListTile(
@@ -376,8 +368,10 @@ class _AccountingVerificationDetailScreenState
               subtitle: const Text(
                 'No duplicate transaction or reference number detected in register.',
               ),
-              value: true,
-              onChanged: (_) {},
+              value: _referenceConfirmed,
+              onChanged: (val) {
+                setState(() => _referenceConfirmed = val ?? false);
+              },
               activeColor: const Color(0xFF007A5E),
             ),
             const SizedBox(height: 16),

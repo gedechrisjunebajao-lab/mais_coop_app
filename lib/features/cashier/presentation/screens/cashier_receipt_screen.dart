@@ -53,7 +53,7 @@ class _CashierReceiptScreenState extends State<CashierReceiptScreen> {
             ),
             const SizedBox(height: 4),
             const Text(
-              'View, preview, print, and download official MAIS COOP disbursement receipts.',
+              'View official MAIS COOP disbursement receipt records. Receipt printing and download are not available from the server yet.',
               style: TextStyle(fontFamily: 'Open Sans', fontSize: 13, color: Color(0xFF4C5549)),
             ),
             const SizedBox(height: 16),
@@ -119,7 +119,11 @@ class _CashierReceiptScreenState extends State<CashierReceiptScreen> {
                                   OutlinedButton.icon(
                                     onPressed: () {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text('Printing receipt ${r.receiptId}...')),
+                                        const SnackBar(
+                                          content: Text(
+                                            'Receipt printing is not available from the server yet.',
+                                          ),
+                                        ),
                                       );
                                     },
                                     icon: const Icon(Icons.print, size: 16),
@@ -129,7 +133,11 @@ class _CashierReceiptScreenState extends State<CashierReceiptScreen> {
                                   ElevatedButton.icon(
                                     onPressed: () {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text('Downloading receipt ${r.receiptId} PDF...')),
+                                        const SnackBar(
+                                          content: Text(
+                                            'Receipt download is not available from the server yet.',
+                                          ),
+                                        ),
                                       );
                                     },
                                     icon: const Icon(Icons.download, size: 16),

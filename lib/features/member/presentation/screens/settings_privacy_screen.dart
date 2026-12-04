@@ -49,15 +49,15 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
         const SizedBox(height: 8),
         _buildCard([
           _buildActionRow('Change Password', Icons.lock_outline, () {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password change link sent to email.')));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password changes are not available from the server yet.')));
           }),
           const Divider(height: 1),
           _buildActionRow('Two-Factor Authentication (2FA)', Icons.security_outlined, () {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('2FA is currently enabled via SMS.')));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Two-factor authentication settings are not available from the server yet.')));
           }),
           const Divider(height: 1),
           _buildActionRow('Active Login Sessions', Icons.devices, () {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Current session: Android Device (Active)')));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Active login sessions are managed by the server and are not available yet.')));
           }),
         ]),
         const SizedBox(height: 24),
@@ -104,7 +104,7 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
           _buildSwitchRow('Public Profile Visibility', _profilePublic, (v) => setState(() => _profilePublic = v)),
           const Divider(height: 1),
           _buildActionRow('Clear App Cache', Icons.cleaning_services_outlined, () {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('App cache successfully cleared (12.4 MB).')));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('App cache clearing is not implemented in this build.')));
           }),
         ]),
       ],

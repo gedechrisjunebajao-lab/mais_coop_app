@@ -267,11 +267,15 @@ class _LoanOfficerRequestScreenState extends State<LoanOfficerRequestScreen> {
                     ),
                     isThreeLine: true,
                     trailing: PopupMenuButton<String>(
-                      onSelected: (status) =>
-                          loanAppStore.updateAppointmentStatus(
-                            appointmentId: appointment.id,
-                            status: status,
+                      onSelected: (_) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Appointment status changes are not available from the server yet.',
+                            ),
                           ),
+                        );
+                      },
                       itemBuilder: (_) => const [
                         PopupMenuItem(
                           value: 'Confirmed',
