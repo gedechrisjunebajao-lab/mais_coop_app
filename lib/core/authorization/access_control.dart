@@ -111,7 +111,7 @@ class AccessControl {
       '02': {ModuleAction.view},
       '03': {ModuleAction.view, ModuleAction.create, ModuleAction.edit},
       '04': {ModuleAction.view, ModuleAction.create, ModuleAction.edit},
-      '11': {ModuleAction.view, ModuleAction.post},
+      '11': {ModuleAction.view, ModuleAction.post, ModuleAction.edit},
     },
     UserRole.bookkeepingOfficer: {
       '03': {ModuleAction.view, ModuleAction.verify},
@@ -135,6 +135,7 @@ class AccessControl {
       '06': {ModuleAction.view},
       '09': {ModuleAction.view},
       '10': {ModuleAction.view, ModuleAction.approve},
+      '11': {ModuleAction.view, ModuleAction.approve},
       '12': {ModuleAction.view, ModuleAction.generate, ModuleAction.export},
       '13': {ModuleAction.view, ModuleAction.approve},
       '14': {ModuleAction.view, ModuleAction.generate, ModuleAction.verify},

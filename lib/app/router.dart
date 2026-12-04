@@ -50,6 +50,15 @@ extension UserRoleRoute on UserRole {
   };
 }
 
+const Set<String> _memberOnlyPaths = {
+  '/check-eligibility',
+  '/loan-consultation',
+  '/loan-app-step1',
+  '/loan-app-step2',
+  '/loan-app-step3',
+  '/loan-app-success',
+};
+
 UserRole? _roleForPath(String path) {
   for (final role in UserRole.values) {
     if (role.routePath == path) {
@@ -75,6 +84,11 @@ final GoRouter globalRouter = GoRouter(
 
     if (path == loginPath) {
       return currentRole?.routePath;
+    }
+
+    if (_memberOnlyPaths.contains(path)) {
+      if (currentRole == null) return loginPath;
+      return currentRole == UserRole.member ? null : currentRole.routePath;
     }
 
     if (path == '/modules' || path.startsWith('/modules/')) {
